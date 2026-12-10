@@ -2875,6 +2875,18 @@ body.utility-open{overflow:hidden}
   }
   .floating-auto-format:active{transform:scale(.97)}
 }
+
+/* 一键清空当前文章 */
+.editor-head-actions{display:flex;align-items:center;gap:10px}
+.clear-content-btn{
+  min-height:32px;padding:0 12px;border:1px solid #E2BDB6;border-radius:8px;
+  background:#FFF7F5;color:#B44738;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;
+}
+.clear-content-btn:active{background:#FCE8E4;transform:scale(.98)}
+@media(max-width:430px){
+  .editor-head-actions{gap:7px}
+  .clear-content-btn{min-height:30px;padding:0 9px;font-size:10px}
+}
 </style>
 </head>
 <body data-mobile-view="editor">
@@ -3005,7 +3017,10 @@ body.utility-open{overflow:hidden}
     <section class="panel editor-panel" id="editorPanel">
       <div class="editor-head">
         <div class="editor-label">Markdown <span>MD</span><small>可直接粘贴草稿</small></div>
-        <div class="editor-meta"><b id="wordCountTop">0</b> 字 · 约 <b id="readTop">1</b> 分钟</div>
+        <div class="editor-head-actions">
+          <div class="editor-meta"><b id="wordCountTop">0</b> 字 · 约 <b id="readTop">1</b> 分钟</div>
+          <button class="clear-content-btn" id="clearContentBtn" type="button" title="清空当前文章">清空内容</button>
+        </div>
       </div>
       <div class="toolbar" aria-label="编辑工具栏">
         <button class="tool" data-action="h2" data-tip="二级标题" type="button"><b>H</b></button>
@@ -6602,6 +6617,13 @@ function setupImportEvents(){
 /* ---------- 初始化 ---------- */
 function bind(){
   els.editor.addEventListener('input', function(){ render(); });
+  const clearContentBtn = $('clearContentBtn');
+  if (clearContentBtn) clearContentBtn.addEventListener('click', function(){
+    els.editor.value = '';
+    render();
+    els.editor.focus();
+    toast('文章内容已清空');
+  });
   const autoFormatBtn = $('autoFormatBtn');
   if (autoFormatBtn) autoFormatBtn.addEventListener('click', autoFormatArticle);
   const mobileAutoFormatBtn = $('mobileAutoFormatBtn');
