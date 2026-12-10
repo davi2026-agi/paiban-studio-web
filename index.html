@@ -2862,6 +2862,19 @@ body.utility-open{overflow:hidden}
 .auto-format-btn{border-color:rgba(47,91,75,.28);color:var(--accent);background:rgba(230,236,231,.62);font-weight:600}
 .auto-format-btn:hover{background:#E6ECE7;border-color:var(--accent)}
 @media(max-width:760px){.auto-format-label{display:none}.auto-format-btn{width:36px;height:36px;padding:0;flex:0 0 36px}}
+
+/* 手机端固定悬浮入口：不依赖顶部导航布局 */
+.floating-auto-format{display:none}
+@media(max-width:960px){
+  .floating-auto-format{
+    display:inline-flex;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));
+    z-index:9999;align-items:center;justify-content:center;gap:7px;
+    min-height:46px;padding:0 18px;border:0;border-radius:999px;
+    background:#176B4D;color:#fff;font-size:14px;font-weight:700;
+    box-shadow:0 6px 22px rgba(0,0,0,.24);cursor:pointer;
+  }
+  .floating-auto-format:active{transform:scale(.97)}
+}
 </style>
 </head>
 <body data-mobile-view="editor">
@@ -2887,6 +2900,8 @@ body.utility-open{overflow:hidden}
       </button>
     </div>
   </header>
+
+  <button class="floating-auto-format" id="floatingAutoFormatBtn" type="button" aria-label="一键智能排版">✦ 自动排版</button>
 
   <nav class="mobile-tabs" aria-label="移动端视图切换">
     <button class="mobile-tab active" data-view="editor" type="button">编辑</button>
@@ -6591,6 +6606,8 @@ function bind(){
   if (autoFormatBtn) autoFormatBtn.addEventListener('click', autoFormatArticle);
   const mobileAutoFormatBtn = $('mobileAutoFormatBtn');
   if (mobileAutoFormatBtn) mobileAutoFormatBtn.addEventListener('click', autoFormatArticle);
+  const floatingAutoFormatBtn = $('floatingAutoFormatBtn');
+  if (floatingAutoFormatBtn) floatingAutoFormatBtn.addEventListener('click', autoFormatArticle);
   els.themeGrid.addEventListener('click', function(e){
     const card = e.target.closest('.theme-card');
     if (!card) return;
