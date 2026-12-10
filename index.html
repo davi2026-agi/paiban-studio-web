@@ -3142,11 +3142,11 @@ body.utility-open{overflow:hidden}
         </span>
         <span class="dock-text"><b>拍照扫描</b><small>拍照 / 相册 / OCR / 格式转换</small></span>
       </button>
-      <button class="dock-action publish-btn" id="publishBtn" type="button" title="发布中心" aria-label="打开发布中心">
+      <button class="dock-action publish-btn" id="publishBtn" type="button" title="一键复制文章并打开公众号后台" aria-label="一键发布">
         <span class="dock-icon">
           <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M9 11.5V3m0 0 3.8 3.8M9 3 5.2 6.8M3.2 11.5V15h11.6v-3.5"/></svg>
         </span>
-        <span class="dock-text"><b>发布中心</b><small>公众号 / 头条 / 知乎 / 百家号</small></span>
+        <span class="dock-text"><b>一键发布</b><small>复制排版稿 · 打开公众号后台</small></span>
       </button>
     </div>
   </nav>
@@ -5440,6 +5440,17 @@ function updatePublishInfo(){
     pMini.textContent = 'Aa';
   }
 }
+async function oneClickPublish(){
+  const articleText = (parsedCache.plain || '').trim();
+  if (!articleText){
+    toast('请先写入文章内容，再一键发布');
+    return;
+  }
+  // Open the official account backend directly from the user gesture to avoid popup blocking.
+  window.open('https://mp.weixin.qq.com/','_blank');
+  await copyRich(true);
+  toast('文章已复制并打开公众号后台，请粘贴到图文编辑器后发布');
+}
 function openPublish(){
   updatePublishInfo();
   const overlay = $('publishOverlay');
@@ -6755,7 +6766,7 @@ function bind(){
   $('draftClearBtn').addEventListener('click', clearDraftBridgeConfig);
   $('draftPushBtn').addEventListener('click', pushWechatDraft);
 
-  $('publishBtn').addEventListener('click', openPublish);
+  $('publishBtn').addEventListener('click', oneClickPublish);
   $('publishClose').addEventListener('click', closePublish);
   $('publishCopyTitle').addEventListener('click', copyTitle);
   $('publishExport').addEventListener('click', exportHTML);
