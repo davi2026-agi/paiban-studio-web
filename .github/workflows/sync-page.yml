@@ -3,7 +3,7 @@ name: Sync app to Pages
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 20 * * *'
+    - cron: '*/5 * * * *'
   push:
     branches: [main]
 
