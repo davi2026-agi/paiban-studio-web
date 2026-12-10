@@ -2853,6 +2853,11 @@ body.utility-open{overflow:hidden}
   .image-drop{min-height:112px}
 }
 @media print{.bottom-dock{display:none!important}.publish-overlay{display:none!important}.studio-overlay{display:none!important}.utility-overlay{display:none!important}}
+
+/* 一键智能排版入口 */
+.auto-format-btn{border-color:rgba(47,91,75,.28);color:var(--accent);background:rgba(230,236,231,.62);font-weight:600}
+.auto-format-btn:hover{background:#E6ECE7;border-color:var(--accent)}
+@media(max-width:760px){.auto-format-label{display:none}.auto-format-btn{width:36px;height:36px;padding:0;flex:0 0 36px}}
 </style>
 </head>
 <body data-mobile-view="editor">
@@ -2867,6 +2872,7 @@ body.utility-open{overflow:hidden}
     <div class="topbar-center"><span class="dot"></span><span>本地编辑 · 草稿默认保存在本机</span></div>
     <div class="topbar-actions">
       <div class="save-state" id="saveState"><span></span><b id="saveText">已自动保存</b></div>
+      <button class="btn ghost auto-format-btn" id="autoFormatBtn" type="button" title="智能整理标题、段落与主题" aria-label="一键智能排版">✦ <span class="auto-format-label">智能排版</span></button>
       <button class="btn ghost export-btn" id="exportBtn" type="button" title="导出 HTML" aria-label="导出 HTML">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v8m0 0 2.5-2.5M8 10 5.5 7.5M3 11.5v1.5h10v-1.5"/></svg>
         <span class="btn-label">导出 HTML</span>
@@ -6402,6 +6408,72 @@ async function handleDocxFile(file){
   }
 }
 
+/* ---------- 一键智能排版：只整理结构，不改写正文 ---------- */
+function autoFormatArticle(){
+  const editor = els.editor;
+  const original = editor.value || '';
+  if (!original.trim()){ toast('请先粘贴或导入文章内容'); return; }
+  let text = original.replace(/\r\n?/g,'\n').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\t ]+$/gm,'').trim();
+  let lines = text.split('\n');
+  // 识别首行标题：只在首行短且与正文有空行分隔时处理，避免误把正文改成标题。
+  const first = lines.findIndex(function(line){ return line.trim(); });
+  if (first >= 0){
+    const titleLine = lines[first].trim();
+    const hasTitle = /^#\s+/.test(titleLine);
+    const looksLikeTitle = !hasTitle && titleLine.length >= 5 && titleLine.length <= 36 &&
+      first === 0 && lines.length > 1 && (!lines[1].trim() || /^作者[：:]|^来源[：:]|^文[：/]/.test(lines[1].trim()));
+    if (looksLikeTitle) lines[first] = '# ' + titleLine;
+  }
+  // 规范标题层级与列表符号；保留原有 Markdown 语义。
+  lines = lines.map(function(line){
+    const t=line.trim();
+    if (/^#{4,6}\s+/.test(t)) return '### ' + t.replace(/^#{4,6}\s+/,'');
+    if (/^\*\s+/.test(t)) return '- ' + t.slice(2);
+    return line.trimEnd();
+  });
+  // 仅拆分超长普通段落，按句号/问号/感叹号/分号切分，不触碰代码、表格、图片和列表。
+  const out=[];
+  let paragraph=[];
+  function flush(){
+    if(!paragraph.length) return;
+    const p=paragraph.join(' ').replace(/\s+/g,' ').trim();
+    paragraph=[];
+    if(p.length<=150){out.push(p);return;}
+    const sentences=p.match(/[^。！？；;]+[。！？；;]?/g)||[p];
+    let part='';
+    sentences.forEach(function(sentence){
+      const piece=sentence.trim(); if(!piece)return;
+      if(part && (part.length+piece.length>105 || part.length>72)){out.push(part);part=piece;}
+      else part+=piece;
+    });
+    if(part)out.push(part);
+  }
+  lines.forEach(function(line){
+    const t=line.trim();
+    const structural=!t || /^#{1,3}\s/.test(t) || /^([-*+]\s|\d+\.\s|>\s?|---$|\*\*\*$|___$|\|.*\|$|!\[)/.test(t) || /^\x60{3}/.test(t);
+    if(structural){flush(); if(t)out.push(t); else if(out.length && out[out.length-1] !== '')out.push('');}
+    else paragraph.push(t);
+  });
+  flush();
+  text=out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  // 按文章主题给出默认视觉风格：只换主题，不更改文章措辞。
+  const sample=text.slice(0,12000);
+  const score=function(words){return words.reduce(function(n,w){return n+(sample.indexOf(w)>=0?1:0);},0);};
+  let suggested='paper', reason='通用长文，采用留白阅读风格';
+  if(score(['融资','银行','财务','司库','资金','企业','贷款','投资','现金流','债务'])>=2){suggested='brief';reason='识别到财经/企业内容，推荐商务简报风格';}
+  else if(score(['市场','政策','行业','数据','报告','研究','趋势','分析'])>=2){suggested='column';reason='识别到行业分析内容，推荐专业专栏风格';}
+  else if(score(['穿搭','时尚','设计','美学','品牌','潮流'])>=2){suggested='fashion';reason='识别到时尚/品牌内容，推荐杂志专题风格';}
+  else if(score(['旅行','城市','自然','地理','文化','历史'])>=2){suggested='geo';reason='识别到文化/地理内容，推荐田野特稿风格';}
+  else if(score(['新闻','快讯','发布','公告','消息'])>=2){suggested='newspaper';reason='识别到资讯内容，推荐报纸头版风格';}
+  else if(score(['生活','日常','阅读','成长','情绪','故事'])>=2){suggested='song';reason='识别到生活/故事内容，推荐宋纸书页风格';}
+  const before=editor.value;
+  editor.value=text;
+  if(THEMES[suggested]){state.theme=suggested;state.accent=null;applyTheme();applySettings();}
+  render();
+  const changed=before!==text;
+  toast((changed?'已整理段落与标题结构':'结构已规范')+' · '+reason);
+}
+
 /* ---------- 格式转换入口 ---------- */
 async function handleFormat(format){
   if (format === 'md') exportMarkdown();
@@ -6477,6 +6549,8 @@ function setupImportEvents(){
 /* ---------- 初始化 ---------- */
 function bind(){
   els.editor.addEventListener('input', function(){ render(); });
+  const autoFormatBtn = $('autoFormatBtn');
+  if (autoFormatBtn) autoFormatBtn.addEventListener('click', autoFormatArticle);
   els.themeGrid.addEventListener('click', function(e){
     const card = e.target.closest('.theme-card');
     if (!card) return;
