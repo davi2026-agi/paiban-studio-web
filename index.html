@@ -2910,6 +2910,11 @@ body.utility-open{overflow:hidden}
         <div class="theme-hint" id="themeHint"><b>留白</b><span>极简留白，适合长文与深度阅读</span></div>
       </section>
 
+      <section class="block" id="smartAdviceBlock">
+        <div class="section-title"><span>智能排版建议</span><span class="count">PRO</span></div>
+        <div id="smartAdvice" class="side-note">粘贴文章后点击顶部「智能排版」，自动识别文章类型、推荐主题，并生成标题与摘要建议。</div>
+      </section>
+
       <section class="block">
         <div class="section-title"><span>我的模板</span><span class="template-tools"><button class="mini-link" id="templateImportBtn" type="button">导入</button><button class="mini-link" id="templateExportBtn" type="button">导出</button><span class="count" id="templateCount">00</span></span></div>
         <input id="templateFileInput" type="file" accept=".json,application/json" hidden>
@@ -6471,7 +6476,35 @@ function autoFormatArticle(){
   if(THEMES[suggested]){state.theme=suggested;state.accent=null;applyTheme();applySettings();}
   render();
   const changed=before!==text;
+  updateSmartAdvice(text,suggested,reason);
   toast((changed?'已整理段落与标题结构':'结构已规范')+' · '+reason);
+}
+
+/* ---------- 智能排版分析：本地规则识别，不上传文章 ---------- */
+function updateSmartAdvice(content, suggested, reason){
+  const box=$('smartAdvice'); if(!box)return;
+  const plain=content.replace(/^\s*#\s+/m,'').replace(/^>\s?/gm,'').replace(/[*_\x60]/g,'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[[^\]]*\]\([^)]*\)/g,'').trim();
+  const titleMatch=content.match(/^#\s+(.+)$/m);
+  const firstParagraph=plain.split(/\n\s*\n/).map(x=>x.trim()).find(x=>x && !/^[-*\d.>]/.test(x))||'';
+  const title=(titleMatch&&titleMatch[1].trim()) || firstParagraph.slice(0,30) || '（建议补充文章标题）';
+  const excerpt=firstParagraph.replace(/\s+/g,' ').slice(0,88)+(firstParagraph.length>88?'…':'');
+  const headings=(content.match(/^#{1,3}\s+.+$/gm)||[]).length;
+  const paragraphs=plain.split(/\n\s*\n/).filter(x=>x.trim()).length;
+  const longParagraphs=plain.split(/\n\s*\n/).filter(x=>x.trim().length>180).length;
+  const quotes=(content.match(/^>\s?.+$/gm)||[]).length;
+  const suggestions=[];
+  if(headings<2)suggestions.push('建议增加 2–4 个小标题，让长文更易读。');
+  if(longParagraphs)suggestions.push('仍有 '+longParagraphs+' 段较长，建议拆分成短段落。');
+  if(!quotes)suggestions.push('可挑选一句核心观点，使用引用样式突出重点。');
+  if(!/^#\s/m.test(content))suggestions.push('建议在正文首行补充明确标题。');
+  if(!suggestions.length)suggestions.push('结构较完整，可检查标题层级与重点句后复制发布。');
+  box.innerHTML='<div style="font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:7px">文章类型与版式建议</div>'+
+    '<b style="display:block;margin-bottom:5px">'+escapeHtml(reason)+'</b>'+
+    '<div style="font-size:12px;line-height:1.7;margin:7px 0"><span style="color:var(--muted)">标题建议：</span>'+escapeHtml(title)+'</div>'+
+    '<div style="font-size:11px;line-height:1.7;color:var(--muted);margin-bottom:8px"><span>摘要参考：</span>'+escapeHtml(excerpt||'可补充一句文章核心价值。')+'</div>'+
+    '<div style="font-size:11px;line-height:1.8;color:var(--muted)">结构：'+headings+' 个标题 · '+paragraphs+' 个段落 · '+quotes+' 处引用</div>'+
+    '<ul style="padding-left:17px;margin:6px 0 0;font-size:11px;line-height:1.8">'+suggestions.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>'+
+    '<div style="font-size:10px;color:var(--faint);margin-top:8px">标题与摘要仅作建议，不会自动替换原文；分析在本机完成。</div>';
 }
 
 /* ---------- 格式转换入口 ---------- */
