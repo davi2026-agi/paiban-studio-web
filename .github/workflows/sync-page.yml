@@ -19,6 +19,13 @@ jobs:
         run: |
           curl -fsSL --retry 3 --retry-delay 5 'https://4mbhp3dzvwdts.doubao.link/app/app_17kqb484ytw?raw=1' -o index.html
           test -s index.html
+          python3 - <<'PY'
+          import re
+          p='index.html'
+          s=open(p,encoding='utf-8').read()
+          s=re.sub(r'<script[^>]*id="ccm-html-header-ssr-bootstrap"[^>]*>.*?</script>','',s,flags=re.S)
+          open(p,'w',encoding='utf-8').write(s)
+          PY
           mkdir -p paiban
           cp index.html paiban/index.html
       - name: Commit if changed
@@ -29,4 +36,4 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m 'chore: sync app from source'
           git push
-# raw mode
+# clean header
