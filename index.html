@@ -2875,6 +2875,36 @@ body.utility-open{overflow:hidden}
   .editor-head-actions{gap:7px}
   .clear-content-btn{min-height:30px;padding:0 9px;font-size:10px}
 }
+
+/* Mobile style-panel recovery: keep original theme cards visible and scrollable. */
+@media (max-width:960px){
+  body[data-mobile-view="style"] .workspace{display:block!important;overflow:visible!important}
+  body[data-mobile-view="style"] #stylePanel{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    min-height:calc(100vh - 126px)!important;overflow:visible!important;
+  }
+  body[data-mobile-view="style"] #stylePanel .block,
+  body[data-mobile-view="style"] #stylePanel .theme-grid,
+  body[data-mobile-view="style"] #stylePanel .theme-card,
+  body[data-mobile-view="style"] #stylePanel #designControls{
+    visibility:visible!important;opacity:1!important;
+  }
+  body[data-mobile-view="style"] #stylePanel .theme-grid{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:9px!important;min-height:112px!important;
+  }
+  body[data-mobile-view="style"] #stylePanel .theme-card{
+    display:flex!important;min-width:0!important;min-height:104px!important;
+  }
+  body[data-mobile-view="style"] #stylePanel .design-controls{display:block!important}
+}
+@media (max-width:430px){
+  body[data-mobile-view="style"] #stylePanel .theme-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+
 </style>
 </head>
 <body data-mobile-view="editor">
