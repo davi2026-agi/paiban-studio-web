@@ -185,6 +185,12 @@ create policy "profile read self or admin" on public.profiles
 for select to authenticated
 using (id = auth.uid() or public.is_admin());
 
+drop policy if exists "profile update own display name" on public.profiles;
+create policy "profile update own display name" on public.profiles
+for update to authenticated
+using (id = auth.uid())
+with check (id = auth.uid());
+
 drop policy if exists "admin list admins" on public.admin_users;
 create policy "admin list admins" on public.admin_users
 for select to authenticated
