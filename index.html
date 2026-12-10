@@ -7011,6 +7011,13 @@ function bind(){
 }
 
 (function init(){
+  // 手机端初始化默认显示编辑面板，避免 CSS 隐藏全部面板造成空白页。
+  if (window.matchMedia('(max-width: 960px)').matches) {
+    document.body.dataset.mobileView = 'editor';
+    document.querySelectorAll('.mobile-tab').forEach(function(tab){
+      tab.classList.toggle('active', tab.dataset.view === 'editor');
+    });
+  }
   const loaded = loadDraft();
   loadCustomTemplates();
   loadIntegrationConfigs();
