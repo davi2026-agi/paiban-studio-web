@@ -4004,9 +4004,9 @@ function templateToTheme(tpl){
 }
 function applyCustomAttrs(article, t){
   if (!article) return;
-  const d = t && t.custom ? {
+  const d = state.design || (t && t.custom ? {
     cover:t.cover, sec:t.sec, quote:t.quoteStyle, end:t.end, layout:t.layout
-  } : (state.design || DEFAULTS.design);
+  } : DEFAULTS.design);
   article.dataset.custom = '1';
   article.dataset.cover = d.cover || 'left';
   article.dataset.sec = d.sec || 'bar';
