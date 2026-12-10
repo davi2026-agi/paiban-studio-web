@@ -3765,6 +3765,40 @@ const THEMES = {
     rule:'#D8D8DC', quote:'#EAEAEC', titleFont:'sans', bodyFont:'sans', titleSize:30,
     previewBar:'#F4F4F4', titleColor:'#202024', bylinePrefix:'文/',
     desc:'专栏长文：深色题头、左侧栏标与灰底金句卡'
+  },
+
+  editorial: {
+    name:'编辑', code:'EDITORIAL', paper:'#F8F6F1', ink:'#191919', muted:'#77736C', accent:'#D04A32',
+    rule:'#D9D4CA', quote:'#EEEAE2', titleFont:'serif', bodyFont:'serif', titleSize:36,
+    previewBar:'#F8F6F1', titleColor:'#191919', masthead:'THE EDITORIAL', issue:'VOL.01 / FEATURE', section:'深度专题', folio:'01',
+    desc:'编辑部特稿：醒目刊头、橙红强调与大标题层级'
+  },
+  business: {
+    name:'商务蓝金', code:'BUSINESS', paper:'#F5F7FA', ink:'#172638', muted:'#687789', accent:'#A77B38',
+    rule:'#D7DFE8', quote:'#E9EEF4', titleFont:'sans', bodyFont:'sans', titleSize:30,
+    previewBar:'#F5F7FA', titleColor:'#172638', masthead:'BUSINESS REVIEW', issue:'STRATEGY / INSIGHT', section:'商业观察', folio:'B.01',
+    desc:'商务报告：藏蓝标题、香槟金重点与清晰信息层级'
+  },
+  mist: {
+    name:'雾森', code:'MIST', paper:'#F3F6F1', ink:'#26352D', muted:'#78877C', accent:'#64836B',
+    rule:'#D8E1D8', quote:'#E7EEE7', titleFont:'serif', bodyFont:'sans', titleSize:32,
+    previewBar:'#F3F6F1', titleColor:'#26352D', desc:'自然疗愈：鼠尾草绿、柔和卡片与舒展阅读节奏'
+  },
+  tech: {
+    name:'未来科技', code:'TECH', paper:'#101B2B', ink:'#EAF2FA', muted:'#9AAFC4', accent:'#55B8D8',
+    rule:'#2C4057', quote:'#1A2A3E', titleFont:'sans', bodyFont:'sans', titleSize:31,
+    previewBar:'#101B2B', titleColor:'#EAF2FA', masthead:'FUTURE / LAB', issue:'DATA · IDEAS · 2026', section:'科技前沿', folio:'T.01',
+    desc:'科技深色：深蓝底色、青色信号线与数据感章节'
+  },
+  cream: {
+    name:'奶油', code:'CREAM', paper:'#FFF9F0', ink:'#46372D', muted:'#9A8575', accent:'#C58B62',
+    rule:'#EDE0D2', quote:'#F7EBDD', titleFont:'serif', bodyFont:'serif', titleSize:33,
+    previewBar:'#FFF9F0', titleColor:'#46372D', desc:'温柔奶油：暖白纸感、焦糖点缀与轻柔段落卡片'
+  },
+  rose: {
+    name:'玫瑰', code:'ROSE', paper:'#FBF4F5', ink:'#39262D', muted:'#987D85', accent:'#B65D76',
+    rule:'#EAD9DE', quote:'#F5E7EB', titleFont:'serif', bodyFont:'sans', titleSize:34,
+    previewBar:'#FBF4F5', titleColor:'#39262D', desc:'柔雾玫瑰：低饱和粉调、细线标题与优雅引用'
   }
 };
 
@@ -6275,7 +6309,48 @@ function printArticlePDF(){
   const win = window.open('', '_blank');
   if (!win){ toast('浏览器阻止了新窗口，请允许弹窗后重试'); return; }
   win.document.write('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>' +
-    '<style>@page{size:A4;margin:16mm;} body{margin:0;background:#fff;} section{width:100%;} img{max-width:100%;height:auto;} .article{width:100%!important;}</style>' +
+    '<style>@page{size:A4;margin:16mm;} body{margin:0;background:#fff;} section{width:100%;} img{max-width:100%;height:auto;} .article{width:100%!important;}
+/* ===== 新增精品主题：编辑 / 商务 / 雾森 / 科技 / 奶油 / 玫瑰 ===== */
+.theme-card[data-theme="editorial"] .mini-page{box-shadow:inset 0 3px 0 #D04A32,inset 0 0 0 1px rgba(0,0,0,.06)}
+.theme-card[data-theme="editorial"] .mini-aa{font-size:16px}
+.theme-card[data-theme="business"] .mini-page{box-shadow:inset 0 3px 0 #172638,inset 0 -3px 0 rgba(167,123,56,.45),inset 0 0 0 1px rgba(0,0,0,.06)}
+.theme-card[data-theme="business"] .mini-mark{border-radius:2px}
+.theme-card[data-theme="mist"] .mini-page{box-shadow:inset 3px 0 0 #64836B,inset 0 0 0 1px rgba(0,0,0,.04)}
+.theme-card[data-theme="mist"] .mini-mark{border-radius:3px}
+.theme-card[data-theme="tech"] .mini-page{box-shadow:inset 0 0 0 1px #55B8D8}
+.theme-card[data-theme="tech"] .mini-aa{color:#EAF2FA!important}
+.theme-card[data-theme="tech"] .mini-line{background:#55B8D8!important;opacity:.75}
+.theme-card[data-theme="cream"] .mini-page{box-shadow:inset 0 0 0 1px #EDE0D2}
+.theme-card[data-theme="rose"] .mini-page{box-shadow:inset 0 2px 0 #B65D76,inset 0 0 0 1px rgba(0,0,0,.04)}
+.article[data-theme="editorial"] .article-title{font-size:var(--title-size);line-height:1.22;letter-spacing:-.04em}
+.article[data-theme="editorial"] .kicker{font-weight:700;letter-spacing:.22em}
+.article[data-theme="editorial"] .article-title-rule{height:3px;background:var(--accent);width:42px;margin:14px 0 18px}
+.article[data-theme="editorial"] .article-body h2{border-top:3px solid var(--ink);padding-top:10px;margin-top:36px}
+.article[data-theme="editorial"] .article-body blockquote{border-left:3px solid var(--accent);border-radius:0;background:var(--quote-bg);padding:14px 16px}
+.article[data-theme="business"] .article-title{font-family:var(--sans);font-weight:800;letter-spacing:-.035em}
+.article[data-theme="business"] .kicker{color:var(--accent);font-weight:700}
+.article[data-theme="business"] .article-meta{border-top:1px solid var(--rule);padding-top:9px}
+.article[data-theme="business"] .article-body h2{border-top:0;border-left:3px solid var(--accent);padding:2px 0 2px 11px}
+.article[data-theme="business"] .article-body h3{color:var(--accent)}
+.article[data-theme="business"] .article-body blockquote{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--quote-bg);border-radius:4px;padding:13px 15px}
+.article[data-theme="mist"] .article-title{letter-spacing:-.02em}
+.article[data-theme="mist"] .article-body h2{border:0;border-left:2px solid var(--accent);padding:2px 0 2px 12px}
+.article[data-theme="mist"] .article-body blockquote{border:1px solid var(--rule);border-radius:12px;background:var(--quote-bg);padding:15px 17px}
+.article[data-theme="mist"] .article-body p.lead{background:var(--quote-bg);border-radius:10px;padding:13px 15px}
+.article[data-theme="tech"] .article-title{font-family:var(--sans);font-weight:800;letter-spacing:-.025em}
+.article[data-theme="tech"] .kicker{color:var(--accent)}
+.article[data-theme="tech"] .article-meta{border-bottom:1px solid var(--accent)}
+.article[data-theme="tech"] .article-body h2{border-top:1px solid var(--accent);padding-top:12px}
+.article[data-theme="tech"] .heading-index{color:var(--paper);background:var(--accent);padding:3px 6px;border-radius:3px}
+.article[data-theme="tech"] .article-body blockquote{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--quote-bg);border-radius:5px;padding:14px 16px}
+.article[data-theme="cream"] .article-title{line-height:1.42}
+.article[data-theme="cream"] .article-body h2{border-top:0;border-bottom:1px solid var(--rule);padding-bottom:9px}
+.article[data-theme="cream"] .article-body blockquote{border:0;border-radius:12px;background:var(--quote-bg);padding:15px 18px}
+.article[data-theme="rose"] .article-title{text-align:left;letter-spacing:-.025em}
+.article[data-theme="rose"] .article-body h2{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 0}
+.article[data-theme="rose"] .article-body blockquote{border-left:2px solid var(--accent);background:var(--quote-bg);border-radius:0 10px 10px 0;padding:13px 16px}
+
+</style>' +
     '</head><body>' + section + '</body></html>');
   win.document.close();
   setTimeout(function(){ win.focus(); win.print(); }, 800);
