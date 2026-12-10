@@ -3292,10 +3292,10 @@ body.utility-open{overflow:hidden}
     <div class="publish-head">
       <div>
         <div class="publish-kicker">PUBLISH / 5 CHANNELS</div>
-        <h2 id="publishHeading">发布中心</h2>
+        <h2 id="publishHeading">一键发布</h2>
         <p>排版已完成。选择平台，复制适配版本后到后台粘贴。</p>
       </div>
-      <button class="publish-close" id="publishClose" type="button" aria-label="关闭发布中心">
+      <button class="publish-close" id="publishClose" type="button" aria-label="关闭一键发布">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>
       </button>
     </div>
@@ -5760,7 +5760,7 @@ function saveDraftBridgeConfig(){
     thumb:($('draftThumb').value || '').trim()
   };
   try{ localStorage.setItem(DRAFT_BRIDGE_KEY, JSON.stringify(draftBridgeConfig)); }catch(e){}
-  setIntegrationStatus('draftStatus','代理已保存，可在发布中心推送草稿','ok');
+  setIntegrationStatus('draftStatus','代理已保存，可在一键发布中推送草稿','ok');
   toast('草稿代理设置已保存');
 }
 function clearDraftBridgeConfig(){
