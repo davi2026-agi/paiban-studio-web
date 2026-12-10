@@ -6969,7 +6969,8 @@ function bind(){
   $('draftClearBtn').addEventListener('click', clearDraftBridgeConfig);
   $('draftPushBtn').addEventListener('click', pushWechatDraft);
 
-  $('publishBtn').addEventListener('click', oneClickPublish);
+  // 一键发布先进入多平台发布面板，由用户选择目标平台
+  $('publishBtn').addEventListener('click', openPublish);
   $('publishClose').addEventListener('click', closePublish);
   $('publishCopyTitle').addEventListener('click', copyTitle);
   $('publishExport').addEventListener('click', exportHTML);
