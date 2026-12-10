@@ -1583,6 +1583,10 @@ body.focus-preview .preview-body::before{font-size:220px;right:12%;bottom:-40px;
   .theme-grid{grid-template-columns:1fr 1fr 1fr}
   .side-note{max-width:100%}
 }
+.mobile-auto-format{display:none}
+@media(max-width:960px){
+  .mobile-auto-format{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;height:31px;padding:0 11px;border:1px solid rgba(47,91,75,.28);border-radius:8px;background:#E6ECE7;color:#2F5B4B;font-size:11px;font-weight:700;flex:0 0 auto}
+}
 @media (max-width:430px){
   .theme-grid{grid-template-columns:1fr 1fr}
   .phone{border-radius:31px;padding:7px;min-height:440px}
@@ -2888,6 +2892,7 @@ body.utility-open{overflow:hidden}
     <button class="mobile-tab active" data-view="editor" type="button">编辑</button>
     <button class="mobile-tab" data-view="style" type="button">样式</button>
     <button class="mobile-tab" data-view="preview" type="button">预览</button>
+    <button class="mobile-auto-format" id="mobileAutoFormatBtn" type="button">✦ 自动排版</button>
   </nav>
 
   <!-- ===== 工作区 ===== -->
@@ -6584,6 +6589,8 @@ function bind(){
   els.editor.addEventListener('input', function(){ render(); });
   const autoFormatBtn = $('autoFormatBtn');
   if (autoFormatBtn) autoFormatBtn.addEventListener('click', autoFormatArticle);
+  const mobileAutoFormatBtn = $('mobileAutoFormatBtn');
+  if (mobileAutoFormatBtn) mobileAutoFormatBtn.addEventListener('click', autoFormatArticle);
   els.themeGrid.addEventListener('click', function(e){
     const card = e.target.closest('.theme-card');
     if (!card) return;
