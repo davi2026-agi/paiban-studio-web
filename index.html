@@ -2929,6 +2929,43 @@ body.utility-open{overflow:hidden}
         <div class="theme-hint" id="themeHint"><b>留白</b><span>极简留白，适合长文与深度阅读</span></div>
       </section>
 
+      <section class="block design-controls" id="designControls">
+        <div class="section-title"><span>精品组件搭配</span><span class="count">DESIGN KIT</span></div>
+        <div class="design-control">
+          <label for="designCover">封面标题布局</label>
+          <select id="designCover">
+            <option value="left">经典左对齐</option><option value="center">居中典雅</option><option value="block">深色封面题卡</option><option value="masthead">杂志刊头</option><option value="minimal">极简无装饰</option>
+          </select>
+        </div>
+        <div class="design-control">
+          <label for="designSection">章节标题样式</label>
+          <select id="designSection">
+            <option value="bar">竖线章节</option><option value="number">大号编号</option><option value="band">强调色块</option><option value="center">居中双线</option>
+          </select>
+        </div>
+        <div class="design-control">
+          <label for="designQuote">金句引用卡片</label>
+          <select id="designQuote">
+            <option value="bar">左侧细线</option><option value="rule">上下双线</option><option value="card">柔和底色卡</option><option value="big">大字居中</option>
+          </select>
+        </div>
+        <div class="design-control">
+          <label for="designEnd">文末结束版式</label>
+          <select id="designEnd">
+            <option value="split">双线编辑式</option><option value="dark">深色品牌卡</option><option value="center">居中简约</option><option value="stamp">印章纪念式</option>
+          </select>
+        </div>
+        <div class="design-control">
+          <label for="followNameInput">关注卡片名称</label>
+          <input id="followNameInput" type="text" maxlength="24" placeholder="填写公众号名称">
+        </div>
+        <div class="design-control">
+          <label for="followTextInput">关注卡片说明</label>
+          <input id="followTextInput" type="text" maxlength="42" placeholder="关注公众号，获取更多专业内容">
+        </div>
+        <p class="design-tip">以上组件会同步到手机预览，并随富文本一起复制。关注卡片为文字版，可填写自己的公众号名称。</p>
+      </section>
+
       <section class="block" id="smartAdviceBlock">
         <div class="section-title"><span>智能排版建议</span><span class="count">PRO</span></div>
         <div id="smartAdvice" class="side-note">粘贴文章后点击顶部「智能排版」，自动识别文章类型、推荐主题，并生成标题与摘要建议。</div>
@@ -3108,6 +3145,14 @@ body.utility-open{overflow:hidden}
                       <b id="colophonIssue">2026</b>
                       <span>NO.</span>
                     </div>
+                  </div>
+                  <div class="follow-card" id="followCard">
+                    <div class="follow-card-mark">关注</div>
+                    <div class="follow-card-copy">
+                      <b id="followCardName">你的公众号名称</b>
+                      <span id="followCardText">关注公众号，获取更多专业内容</span>
+                    </div>
+                    <span class="follow-card-arrow">＋</span>
                   </div>
                   <div class="colophon-bottom">
                     <span>排版间</span>
@@ -3824,7 +3869,9 @@ let editingTemplateId = null;
 
 const DEFAULTS = {
   theme:'paper', fontSize:16, lineHeight:1.9, letterSpacing:0.01, paraGap:18, pagePad:27,
-  indent:false, accent:null, kicker:'生活观察', author:'纸间编辑部'
+  indent:false, accent:null, kicker:'生活观察', author:'纸间编辑部',
+  design:{cover:'left',sec:'bar',quote:'bar',end:'split',layout:'standard'},
+  followName:'你的公众号名称', followText:'关注公众号，获取更多专业内容'
 };
 
 const PUBLISH_PLATFORMS = {
@@ -3957,21 +4004,15 @@ function templateToTheme(tpl){
 }
 function applyCustomAttrs(article, t){
   if (!article) return;
-  if (t && t.custom){
-    article.dataset.custom = '1';
-    article.dataset.cover = t.cover || 'left';
-    article.dataset.sec = t.sec || 'bar';
-    article.dataset.quote = t.quoteStyle || 'bar';
-    article.dataset.end = t.end || 'split';
-    article.dataset.layout = t.layout || 'standard';
-  } else {
-    delete article.dataset.custom;
-    delete article.dataset.cover;
-    delete article.dataset.sec;
-    delete article.dataset.quote;
-    delete article.dataset.end;
-    delete article.dataset.layout;
-  }
+  const d = t && t.custom ? {
+    cover:t.cover, sec:t.sec, quote:t.quoteStyle, end:t.end, layout:t.layout
+  } : (state.design || DEFAULTS.design);
+  article.dataset.custom = '1';
+  article.dataset.cover = d.cover || 'left';
+  article.dataset.sec = d.sec || 'bar';
+  article.dataset.quote = d.quote || 'bar';
+  article.dataset.end = d.end || 'split';
+  article.dataset.layout = d.layout || 'standard';
 }
 
 
@@ -5042,6 +5083,10 @@ function render(options){
   if (colophonMark) colophonMark.textContent = END_MARKS[state.theme] || '完';
   if (colophonDate) colophonDate.textContent = dateStr;
   if (colophonKicker) colophonKicker.textContent = 'THE END · 本期完';
+  const followName = $('followCardName');
+  const followText = $('followCardText');
+  if (followName) followName.textContent = state.followName || '你的公众号名称';
+  if (followText) followText.textContent = state.followText || '关注公众号，获取更多专业内容';
   els.articleBody.innerHTML = parsedCache.body || '<p class="lead">在左侧输入 Markdown，右侧会实时出现排版结果。</p>';
   scheduleRichEnhance();
   els.wordCount.textContent = count;
@@ -6350,6 +6395,36 @@ function printArticlePDF(){
 .article[data-theme="rose"] .article-body h2{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 0}
 .article[data-theme="rose"] .article-body blockquote{border-left:2px solid var(--accent);background:var(--quote-bg);border-radius:0 10px 10px 0;padding:13px 16px}
 
+
+/* 精品组件搭配：封面、章节、金句与关注卡片 */
+.design-control{display:flex;flex-direction:column;gap:5px;margin:0 0 10px}
+.design-control label{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.design-control select,.design-control input{
+  width:100%;height:34px;border:1px solid var(--line);border-radius:9px;
+  background:#FFFCF5;color:var(--ink);padding:0 10px;font-size:11px;outline:none;
+}
+.design-control select:focus,.design-control input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,91,75,.09)}
+.design-tip{font-size:9px;line-height:1.65;color:var(--faint);margin:4px 0 0}
+.article[data-custom="1"][data-sec="bar"] .article-body hr{height:2px;border:0;background:linear-gradient(90deg,var(--accent) 0 42px,var(--rule) 42px 100%);margin:26px 0}
+.article[data-custom="1"][data-sec="number"] .article-body hr{height:1px;border:0;background:var(--rule);margin:30px 0}
+.article[data-custom="1"][data-sec="band"] .article-body hr{height:4px;border:0;background:var(--accent);width:34%;margin:28px 0}
+.article[data-custom="1"][data-sec="center"] .article-body hr{height:1px;border:0;background:var(--rule);width:42%;margin:28px auto}
+.follow-card{
+  display:flex;align-items:center;gap:11px;margin:22px 0 16px;padding:12px 13px;
+  border:1px solid var(--rule);border-radius:10px;background:var(--quote-bg);color:var(--ink);
+}
+.follow-card-mark{
+  flex:0 0 auto;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent);color:var(--paper);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.08em;
+}
+.follow-card-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:4px}
+.follow-card-copy b{font-size:12px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}
+.follow-card-copy span{font-size:10px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.follow-card-arrow{font-size:18px;color:var(--accent);font-weight:300}
+.article[data-custom="1"][data-end="dark"] .follow-card{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:var(--paper)}
+.article[data-custom="1"][data-end="dark"] .follow-card-copy span{color:rgba(255,255,255,.7)}
+.article[data-custom="1"][data-end="dark"] .follow-card-mark{background:var(--paper);color:var(--ink)}
+
 </style>' +
     '</head><body>' + section + '</body></html>');
   win.document.close();
@@ -6716,8 +6791,31 @@ function bind(){
     }
     state.theme = id;
     state.accent = null;
+    if (th && th.custom) state.design = {cover:th.cover,sec:th.sec,quote:th.quoteStyle,end:th.end,layout:th.layout};
+    syncDesignControls();
     applyTheme(); applySettings(); render();
   });
+
+  function syncDesignControls(){
+    const d = state.design || DEFAULTS.design;
+    $('designCover').value = d.cover || 'left';
+    $('designSection').value = d.sec || 'bar';
+    $('designQuote').value = d.quote || 'bar';
+    $('designEnd').value = d.end || 'split';
+    $('followNameInput').value = state.followName || '';
+    $('followTextInput').value = state.followText || '';
+  }
+  function updateDesign(key,value){
+    state.design = {...(state.design || DEFAULTS.design),[key]:value};
+    applyTheme(); render();
+  }
+  $('designCover').addEventListener('change',e=>updateDesign('cover',e.target.value));
+  $('designSection').addEventListener('change',e=>updateDesign('sec',e.target.value));
+  $('designQuote').addEventListener('change',e=>updateDesign('quote',e.target.value));
+  $('designEnd').addEventListener('change',e=>updateDesign('end',e.target.value));
+  $('followNameInput').addEventListener('input',e=>{state.followName=e.target.value;render();});
+  $('followTextInput').addEventListener('input',e=>{state.followText=e.target.value;render();});
+  syncDesignControls();
 
   $('openTemplateStudio').addEventListener('click', function(){ openStudio(); });
   $('quickTemplateBtn').addEventListener('click', function(){ openStudio(); });
